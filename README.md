@@ -162,4 +162,4 @@ chromium --headless=new --allow-file-access-from-files --dump-dom \
 
 ## License
 
-[Beerware](LICENSE).
+[MIT](LICENSE). If you find it useful and we meet some day, a beer is welcome.
