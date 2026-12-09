@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ordered-selection-card browser test</title>
+<style>
+  :root { --primary-color: #03a9f4; --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b;
+          --divider-color: #333; --card-background-color: #1c1c1c; --error-color: #db4437; }
+  body { background: #111; font-family: Roboto, sans-serif; margin: 16px; width: 360px; }
+  ha-card { display: block; background: var(--card-background-color); border-radius: 12px; border: 1px solid var(--divider-color); }
+  ha-icon { display: inline-block; width: 22px; text-align: center; }
+  ha-icon[icon="mdi:drag"]::before { content: "⠿"; }
+  #result { color: #8f8; font: 12px monospace; white-space: pre-wrap; margin-top: 12px; }
+</style></head>
+<body>
+<ordered-selection-card id="card"></ordered-selection-card>
+<div id="result"></div>
+<script type="module">
+  import "../../dist/ordered-selection-card.js";
+  const card = document.getElementById("card");
+  const results = [];
+  const check = (name, ok) => results.push(`${ok ? "PASS" : "FAIL"} ${name}`);
+  let value = "kitchen,living_room,bedroom,-bathroom,-office";
+  let max = 255;
+  const hass = () => ({
+    language: "en",
+    areas: {
+      kitchen: { area_id: "kitchen", name: "Kitchen" }, living_room: { area_id: "living_room", name: "Living room" },
+      bedroom: { area_id: "bedroom", name: "Bedroom" }, bathroom: { area_id: "bathroom", name: "Bathroom" },
+      office: { area_id: "office", name: "Office" },
+    },
+    states: { "input_text.order": { state: value, attributes: { max } } },
+    callService: (domain, service, data) => { value = data.value; card.hass = hass(); },
+  });
+  card.setConfig({ entity: "input_text.order", title: "Cleaning order", areas: ["kitchen", "living_room", "bedroom", "bathroom", "office"] });
+  card.hass = hass();
+  const root = card.shadowRoot;
+  const rows = () => [...root.querySelectorAll(".row")];
+  check("renders five rows", rows().length === 5);
+  check("numbers count switched-on rows", rows().map((r) => r.querySelector(".num").textContent).join("") === "123··");
+
+  // Drag "Bedroom" (3rd) to the top.
+  const row = rows()[2], handle = row.querySelector(".handle");
+  const y0 = handle.getBoundingClientRect().top + 5, h = row.offsetHeight;
+  handle.dispatchEvent(new PointerEvent("pointerdown", { clientY: y0, pointerId: 1, button: 0, bubbles: true }));
+  for (let i = 1; i <= 25; i++) handle.dispatchEvent(new PointerEvent("pointermove", { clientY: y0 - i * h / 10, pointerId: 1 }));
+  handle.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1 }));
+  check("drag saves the new order", value === "bedroom,kitchen,living_room,-bathroom,-office");
+
+  // Switch "Office" on.
+  rows().find((r) => r.dataset.id === "office").querySelector(".toggle").click();
+  check("toggle saves", value === "bedroom,kitchen,living_room,-bathroom,office");
+
+  // Keyboard: move "Office" up once.
+  rows().find((r) => r.dataset.id === "office").querySelector(".handle").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }));
+  check("arrow key moves", value === "bedroom,kitchen,living_room,office,-bathroom");
+
+  // Too long for the entity: nothing saved, error shown.
+  max = 10; card.hass = hass();
+  rows().find((r) => r.dataset.id === "bathroom").querySelector(".toggle").click();
+  check("refuses values longer than max", value === "bedroom,kitchen,living_room,office,-bathroom" && !root.querySelector(".save-error").hidden);
+  max = 255;
+
+  // Missing entity.
+  const other = document.createElement("ordered-selection-card");
+  other.setConfig({ entity: "input_text.nope" }); other.hass = hass();
+  check("missing entity message", other.shadowRoot.textContent.includes("Entity not found"));
+
+  // Invalid config.
+  let threw = false; try { other.setConfig({ entity: "light.x" }); } catch (e) { threw = true; }
+  check("rejects non-text entities", threw);
+
+  document.getElementById("result").textContent = results.join("\n");
+  document.title = results.every((r) => r.startsWith("PASS")) ? "ALL PASS" : "FAILED";
+</script>
+</body></html>
