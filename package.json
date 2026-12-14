@@ -1,6 +1,6 @@
 {
   "name": "ordered-selection-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Home Assistant card: pick items and drag them into order, stored in an input_text or text entity.",
   "type": "module",
   "private": true,

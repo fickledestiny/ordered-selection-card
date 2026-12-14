@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed `unknown` being saved as an item when the helper is new.
+- README: "Open in HACS" button, and install by searching in HACS.
+
 ## 1.0.0
 
 First release.

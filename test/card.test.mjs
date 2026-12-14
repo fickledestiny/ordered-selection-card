@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseValue, serialize, moveItem, selectedIds, resolveItems, localize, withDefaults } from "../dist/ordered-selection-card.js";
+import { stateValue, parseValue, serialize, moveItem, selectedIds, resolveItems, localize, withDefaults } from "../dist/ordered-selection-card.js";
 
 const ids = ["kitchen", "living_room", "bathroom", "office"];
 
@@ -76,4 +76,21 @@ test("defaults", () => {
   assert.deepEqual(withDefaults({ entity: "input_text.x" }), {
     entity: "input_text.x", separator: ",", disabled_prefix: "-", show_numbers: true, show_toggles: true,
   });
+});
+
+test("unknown and unavailable states are read as an empty value", () => {
+  for (const state of ["unknown", "unavailable"]) {
+    assert.equal(stateValue({ state }), "");
+  }
+  assert.equal(stateValue(undefined), "");
+  assert.equal(stateValue({ state: "kitchen,-office" }), "kitchen,-office");
+});
+
+test("a new helper saves no unknown or unavailable token", () => {
+  for (const state of ["unknown", "unavailable"]) {
+    const { items, unknown } = parseValue(stateValue({ state }), ids);
+    assert.deepEqual(unknown, []);
+    items[0].on = true;
+    assert.equal(serialize(items, unknown), "kitchen,-living_room,-bathroom,-office");
+  }
 });

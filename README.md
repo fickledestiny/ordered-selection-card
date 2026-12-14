@@ -30,10 +30,17 @@ Typical uses:
 
 ### HACS
 
-1. In Home Assistant, open **HACS**, then the menu **⋮ → Custom repositories**.
-2. Add `https://github.com/fickledestiny/ordered-selection-card` with the
-   type **Dashboard**.
-3. Search for **Ordered Selection Card**, download it, and reload the page.
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=fickledestiny&repository=ordered-selection-card&category=plugin)
+
+_or_
+
+1. In Home Assistant, open **HACS** and search for **Ordered Selection Card**.
+2. Download it, and reload the page.
+
+If the card does not show up in the search, add it as a custom repository
+first: **HACS → ⋮ → Custom repositories**, add
+`https://github.com/fickledestiny/ordered-selection-card` with the type
+**Dashboard**, then search again.
 
 ### Manual
 

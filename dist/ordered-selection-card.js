@@ -12,7 +12,7 @@
  * https://github.com/fickledestiny/ordered-selection-card
  */
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 export const CARD_TYPE = "ordered-selection-card";
 
 export const DEFAULTS = Object.freeze({
@@ -83,6 +83,14 @@ export function resolveItems(config, hass) {
       .sort((a, b) => String(a.name).localeCompare(String(b.name)))
       .map((a) => a.area_id);
   return ids.map((id) => ({ id, name: area(id).name || id, icon: area(id).icon || "" }));
+}
+
+// A new helper reads "unknown" until something is saved, so treat that as empty.
+const NO_VALUE_STATES = new Set(["unknown", "unavailable"]);
+
+export function stateValue(state) {
+  if (!state || NO_VALUE_STATES.has(state.state)) return "";
+  return state.state;
 }
 
 /**
@@ -202,7 +210,7 @@ if (typeof customElements !== "undefined" && typeof HTMLElement !== "undefined")
     _update() {
       if (!this._config || !this._hass || this._dragging) return;
       const state = this._hass.states[this._config.entity];
-      const value = state ? state.state : undefined;
+      const value = stateValue(state);
       const items = resolveItems(this._config, this._hass);
       // Rebuild only when something the card shows has changed.
       const key = JSON.stringify([value, items, this._hass.locale?.language || this._hass.language]);
